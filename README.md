@@ -4,8 +4,9 @@ Weekly HR/TABC compliance tracker for two Austin hospitality venues. Scanned HR
 documents in Dropbox become a one-row-per-employee compliance snapshot in Google
 Sheets, plus draft email alerts for TABC certifications that are expiring or lapsed.
 
+**Live demo:** [gharvey135.github.io/hr-compliance-automation](https://gharvey135.github.io/hr-compliance-automation/) (both venues' sheets, alerts, and stats, rendered from the synthetic roster) &middot; **Case study:** [docs/case-study.md](docs/case-study.md)
 **Run it:** `pip install -r requirements.txt && python -m src.build_snapshot --config config/venue-a.yaml --roster data/sample_roster.json --out out/`
-**Test it:** `python -m pytest` (45 tests)
+**Test it:** `python -m pytest` (53 tests)
 **Status:** production system running weekly for two venues since Aug 2026; this repo
 is the generalized, de-identified version. Venue configs and the sample roster are
 synthetic; the code, sheet layout, prompt, and Apps Script are the real ones.
@@ -13,7 +14,7 @@ synthetic; the code, sheet layout, prompt, and Apps Script are the real ones.
 ## Why
 
 A Texas venue whose bartender serves alcohol on a lapsed TABC certification exposes
-its liquor license. Across two venues, roughly 30 active employees and 40 contractors
+its liquor license. Across two venues, about 70 employees and 20 contractors
 file W-4s, W-9s, IDs, direct-deposit forms, and TABC certs as phone photos and PDFs
 with inconsistent names (`Lastname_Firstname W4.pdf`, `W-4 FIRSTNAME.pdf`,
 `firstname w4.png`). Manual tracking in a spreadsheet failed twice: certs expired
@@ -136,6 +137,9 @@ python -m src.build_snapshot --config config/venue-b.yaml --roster data/sample_r
 # Render the alert drafts (run date defaults to the roster's run_date, 2026-09-03)
 python -m src.alerts --config config/venue-b.yaml --roster data/sample_roster.json
 python -m src.alerts --config config/venue-b.yaml --roster data/sample_roster.json --today 2026-10-01
+
+# Render the demo page (what the GitHub Pages workflow publishes)
+python -m src.render_demo --out site && open site/index.html
 ```
 
 The sample roster has 12 fictional employees: 2 current, 3 expiring (one at exactly
@@ -147,16 +151,19 @@ inactive former employee with a lapsed cert that must not alert.
 ```
 README.md  LICENSE  .gitignore  requirements.txt
 .github/workflows/ci.yml       pytest on 3.10 / 3.11 / 3.12
+.github/workflows/pages.yml    tests, then render_demo to site/ and deploy to GitHub Pages
 config/venue-a.yaml            combined ID+SSN folder, no handbook, no register
 config/venue-b.yaml            separate folders, handbook + payment terms, register
 data/sample_roster.json        12 synthetic employees, 3 contractors, 5 exceptions
 src/build_snapshot.py          status, days-to-expiry, flags, Complete formula, CSV writer, CLI
 src/alerts.py                  tier grouping and plain-text draft rendering, CLI
+src/render_demo.py             self-contained demo page (site/index.html) from both configs + sample roster
 apps-script/AutoFormat.gs      formatter; reads HOME_FOLDER_ID from Script Properties
 prompts/weekly-audit-prompt.md the scheduled-task instruction text, de-identified
 docs/sheet-spec.md             column-by-column sheet design
 docs/runbook.md                verify, change, re-install, recover
-tests/                         45 pytest cases
+docs/case-study.md             context, constraints, decisions, what broke, outcomes, interview answers
+tests/                         53 pytest cases
 ```
 
 ## Roster JSON schema

@@ -3,7 +3,7 @@
   "employees": [
     {"name": "Avery Blackwood",     "folders": ["W4", "TABC", "ID", "SSN", "DD", "COMP", "HANDBOOK", "PAYTERMS"], "tabc_expiration": "04/12/2028", "review": "", "active": "", "notes": ""},
     {"name": "Nico Castellanos",  "folders": ["W4", "TABC", "DD"],                                            "tabc_expiration": "09/25/2026", "review": "", "active": "", "notes": ""},
-    {"name": "Marisol Quintero",    "folders": ["W4", "TABC", "ID", "SSN"],                                     "tabc_expiration": "09/18/2026", "review": "", "active": "", "notes": ""},
+    {"name": "Marisol Arriaga",    "folders": ["W4", "TABC", "ID", "SSN"],                                     "tabc_expiration": "09/18/2026", "review": "", "active": "", "notes": ""},
     {"name": "Theo Vanderbilt",     "folders": ["W4", "TABC", "DD", "HANDBOOK"],                                "tabc_expiration": "07/10/2026", "review": "TABC EXPIRED 07/10/2026", "active": "", "notes": ""},
     {"name": "Nadia Okonkwo",       "folders": ["W4", "ID", "SSN", "DD"],                                       "tabc_expiration": "Not Found",  "review": "", "active": "", "notes": "Cert renewal scheduled"},
     {"name": "Dashiell Pemberton",  "folders": ["TABC"],                                                        "tabc_expiration": "11/03/2025", "review": "TABC EXPIRED 11/03/2025", "active": "", "notes": ""},
@@ -22,7 +22,7 @@
   "exceptions": [
     {"who": "Theo Vanderbilt",    "type": "Expired document", "detail": "TABC certificate expired 07/10/2026",                                   "source": "TABC/theo vanderbilt tabc.png"},
     {"who": "Dashiell Pemberton", "type": "Expired document", "detail": "TABC certificate expired 11/03/2025; no tax form or ID on file",         "source": "TABC/pemberton_dashiell TABC.jpg"},
-    {"who": "Marisol Quintero",   "type": "Name variant",     "detail": "W-4 filed as 'Marisol Quintero-Reyes'; TABC cert prints 'Marisol Quintero'. Treated as one person.", "source": "W4/Quintero-Reyes_Marisol W4.pdf + TABC/MARISOL QUINTERO TABC.pdf"},
+    {"who": "Marisol Arriaga",   "type": "Name variant",     "detail": "W-4 filed as 'Marisol Arriaga-Reyes'; TABC cert prints 'Marisol Arriaga'. Treated as one person.", "source": "W4/Arriaga-Reyes_Marisol W4.pdf + TABC/MARISOL ARRIAGA TABC.pdf"},
     {"who": "Rowan Whitlock",     "type": "Source quality",   "detail": "TABC is a low-resolution phone photo; expiration not legible",           "source": "TABC/rowan tabc.jpeg"},
     {"who": "Moonlight Sound Co.", "type": "Business entity", "detail": "W-9 filed under a business entity, not an individual",                  "source": "W9/moonlight sound co w9.png"}
   ]

@@ -29,7 +29,7 @@ def test_tiers_are_mutually_exclusive_and_sorted(roster, config_a, today):
     groups = build_alerts(rows, config_a)
     urgent = [a.name for a in groups[TIER_URGENT]]
     warning = [a.name for a in groups[TIER_WARNING]]
-    assert urgent == ["Dashiell Pemberton", "Theo Vanderbilt", "Marisol Quintero"]
+    assert urgent == ["Dashiell Pemberton", "Theo Vanderbilt", "Marisol Arriaga"]
     assert warning == ["Nico Castellanos", "Kai Thornbury"]
     assert not set(urgent) & set(warning)
     assert [a.days for a in groups[TIER_URGENT]] == sorted(a.days for a in groups[TIER_URGENT])
@@ -53,11 +53,11 @@ def test_custom_thresholds_reshape_groups(roster, config_a, today):
 
 def test_render_draft_marks_expired_and_days_remaining(config_a, today):
     alerts = [Alert("Theo Vanderbilt", "07/10/2026", -55, TIER_URGENT),
-              Alert("Marisol Quintero", "09/18/2026", 15, TIER_URGENT),
+              Alert("Marisol Arriaga", "09/18/2026", 15, TIER_URGENT),
               Alert("Someone Today", "09/03/2026", 0, TIER_URGENT)]
     body = render_draft(TIER_URGENT, alerts, config_a, today)
     assert "Theo Vanderbilt: EXPIRED 07/10/2026 (55 days ago)" in body
-    assert "Marisol Quintero: expires 09/18/2026 (15 days remaining)" in body
+    assert "Marisol Arriaga: expires 09/18/2026 (15 days remaining)" in body
     assert "Someone Today: expires TODAY" in body
     assert "may not serve alcohol" in body
     assert "Venue A" in body and today.isoformat() in body

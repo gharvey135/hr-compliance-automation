@@ -119,7 +119,7 @@ def test_sample_roster_status_mix(roster, config_a, today):
     assert status["Ines Falconer"] == STATUS_CURRENT       # 31 days
     assert status["Kai Thornbury"] == STATUS_EXPIRING      # 30 days
     assert status["Nico Castellanos"] == STATUS_EXPIRING
-    assert status["Marisol Quintero"] == STATUS_EXPIRING   # 15 days
+    assert status["Marisol Arriaga"] == STATUS_EXPIRING   # 15 days
     assert status["Theo Vanderbilt"] == STATUS_LAPSED
     assert status["Dashiell Pemberton"] == STATUS_LAPSED
     assert status["Nadia Okonkwo"] == STATUS_MISSING

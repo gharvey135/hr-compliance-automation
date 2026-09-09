@@ -13,3 +13,6 @@ build/
 # Never commit a real roster; only the synthetic sample belongs in the repo.
 data/*.json
 !data/sample_roster.json
+
+# Generated demo page (built by src/render_demo.py and the pages workflow)
+site/
