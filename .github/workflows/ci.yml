@@ -1,0 +1,24 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+      - name: Build sample snapshots for both venues
+        run: |
+          python -m src.build_snapshot --config config/venue-a.yaml --roster data/sample_roster.json --out out/
+          python -m src.build_snapshot --config config/venue-b.yaml --roster data/sample_roster.json --out out/
+          python -m src.alerts --config config/venue-b.yaml --roster data/sample_roster.json
