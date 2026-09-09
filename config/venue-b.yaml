@@ -1,0 +1,59 @@
+# Venue B: separate ID / TABC / W4 / W9 / Direct Deposit / Paychecks folders,
+# plus a signed-handbook folder and a signed-payment-terms folder. The
+# Paychecks register is the authoritative "who works here" list.
+
+venue: "Venue B"
+short_code: "B"
+
+dropbox:
+  root: "VENUE B 2026"
+  read_only: true
+  folders:
+    ID: "Human Resource/ID"
+    TABC: "Human Resource/TABC"
+    W4: "Human Resource/W4"
+    W9: "Human Resource/W9"
+    DD: "Human Resource/Direct Deposit"
+    PAYCHECKS: "Human Resource/Paychecks"
+    HANDBOOK: "Employee handbook signature"
+    PAYTERMS: "Payment Terms Signed"
+  exclude: []
+  # The handbook folder contains a blank template PDF that is not a person.
+  ignore_files:
+    - "Employee_Handbook_Template.pdf"
+  payroll_register: PAYCHECKS
+
+roster_folders: [ID, TABC, W4, DD, HANDBOOK, PAYTERMS]
+contractor_folders: [W9]
+
+flag_columns:
+  - header: "ID on File"
+    folder: ID
+  - header: "SSN on W-4"
+    folder: W4          # presence only: a W-4 on file with the SSN field filled
+  - header: "Handbook Signed"
+    folder: HANDBOOK
+  - header: "Payment Terms Signed"
+    folder: PAYTERMS    # informational; not part of Complete
+
+docs_missing_checks:
+  - label: "TABC"
+    folders: [TABC]
+  - label: "ID"
+    folders: [ID]
+  - label: "Tax (W-4/W-9)"
+    folders: [W4, W9]
+  - label: "DD"
+    folders: [DD]
+
+complete_requires_flags: ["ID on File"]
+
+alerts:
+  warning_days: 30
+  urgent_days: 15
+  subject_suffix: "(Venue B)"
+  recipients_configured: true
+
+schedule:
+  cron_utc: "0 18 * * 4"
+  drive_home_folder_name: "Venue B - HR Compliance (Weekly)"

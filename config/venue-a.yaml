@@ -1,0 +1,61 @@
+# Venue A: combined "ID AND SSN" folder, no handbook, no payroll register.
+# Folder keys (W4, TABC, ID, ...) are the vocabulary the roster JSON uses in
+# each person's "folders" list. Paths are relative to dropbox.root and are
+# documentation for the scanning step; the Python code only needs the keys.
+
+venue: "Venue A"
+short_code: "A"
+
+dropbox:
+  root: "VENUE A 2026"
+  read_only: true
+  folders:
+    W4: "Human Resources/W4"
+    W9: "Human Resources/W9"
+    TABC: "Human Resources/TABC"
+    # One combined folder holds both ID scans and SSN card scans. Presence is
+    # determined from FILENAMES ONLY; the images are never opened.
+    ID: "Human Resources/ID AND SSN"
+    SSN: "Human Resources/ID AND SSN"
+    COMP: "Human Resources/Compensation Structure Agreement"
+    DD: "Payroll/Direct Deposit Forms"
+  exclude:
+    - "Human Resources/Seasonal Event Staff"   # one-off event workers, not tracked
+  payroll_register: null   # no register, so roster = union of folder membership
+
+# Folders whose membership makes someone an employee (W9 filers are contractors).
+roster_folders: [W4, TABC, ID, SSN, DD, COMP]
+contractor_folders: [W9]
+
+# Yes/No flag columns, in sheet order, inserted after "Tax Form".
+flag_columns:
+  - header: "ID on File"
+    folder: ID
+  - header: "SSN on File"
+    folder: SSN
+  - header: "Comp Agreement Signed"
+    folder: COMP        # informational; not part of Complete
+
+# What "Docs Missing" checks, in order.
+docs_missing_checks:
+  - label: "TABC"
+    folders: [TABC]
+  - label: "ID"
+    folders: [ID]
+  - label: "Tax (W-4/W-9)"
+    folders: [W4, W9]
+
+# Flag columns that must read Yes for Complete = Yes
+# (plus: tax form present, TABC is a real date, Needs Review empty).
+complete_requires_flags: ["ID on File"]
+
+alerts:
+  warning_days: 30     # 0 < days <= 30: warning tier; also drives the ">30" / "<30" label
+  urgent_days: 15      # days <= 15 (including lapsed): urgent tier
+  subject_suffix: "(Venue A)"
+  # Recipients live in Script Properties / the scheduled task, never in the repo.
+  recipients_configured: false
+
+schedule:
+  cron_utc: "0 18 * * 4"   # Thursday 1:00 PM CDT
+  drive_home_folder_name: "Venue A - HR Compliance (Weekly)"
