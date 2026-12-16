@@ -15,7 +15,7 @@ synthetic; the code, sheet layout, prompt, and Apps Script are the real ones.
 ## Why
 
 A Texas venue whose bartender serves alcohol on a lapsed TABC certification exposes
-its liquor license. Across two venues, about 70 employees and 20 contractors
+its liquor license. Across two venues, about 100 employees and 35 contractors
 file W-4s, W-9s, IDs, direct-deposit forms, and TABC certs as phone photos and PDFs
 with inconsistent names (`Lastname_Firstname W4.pdf`, `W-4 FIRSTNAME.pdf`,
 `firstname w4.png`). Manual tracking in a spreadsheet failed twice: certs expired

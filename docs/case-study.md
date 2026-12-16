@@ -134,7 +134,7 @@ than a raw day count, and lapsed certs also read `<30`, so one rule covers both.
 
 - Runs weekly, unattended, for two venues since Aug 2026. Two scheduled tasks, two Apps
   Script projects, one code path.
-- About 70 employees and 20 contractors tracked across both venues.
+- About 100 employees and 35 contractors tracked across both venues.
 - Replaced the manual spreadsheet. The sheet cannot drift because it is rebuilt from the
   folder every Thursday.
 - Every cert inside 30 days becomes a Gmail draft a manager only has to read and send.
