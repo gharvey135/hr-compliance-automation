@@ -6,7 +6,8 @@ Sheets, plus draft email alerts for TABC certifications that are expiring or lap
 
 **Live demo:** [gharvey135.github.io/hr-compliance-automation](https://gharvey135.github.io/hr-compliance-automation/) (both venues' sheets, alerts, and stats, rendered from the synthetic roster) &middot; **Case study:** [docs/case-study.md](docs/case-study.md)
 **Run it:** `pip install -r requirements.txt && python -m src.build_snapshot --config config/venue-a.yaml --roster data/sample_roster.json --out out/`
-**Test it:** `python -m pytest` (53 tests)
+**Test it:** `python -m pytest` (53 tests)  
+**Post-mortem:** [the roster missed most of one venue's staff](docs/post-mortem-roster.md): what broke in the first production run, how I found it, and what changed.
 **Status:** production system running weekly for two venues since Aug 2026; this repo
 is the generalized, de-identified version. Venue configs and the sample roster are
 synthetic; the code, sheet layout, prompt, and Apps Script are the real ones.
