@@ -110,8 +110,8 @@ Status rules (`compute_status`):
 
 ## What went wrong and was fixed
 
-**The doc-driven roster missed most active staff.** The first run listed 9 employees at a
-venue that had 31 on the schedule. Everyone with a complete file was there; everyone the
+**The doc-driven roster missed most active staff.** The first run listed 3 employees at a
+venue that had 38 on the schedule. Everyone with a complete file was there; everyone the
 folder had nothing for was invisible, which is exactly the population that matters for
 compliance. Fix: roster from the scheduling export, folder membership as evidence only.
 Employees with no documents now appear with `Docs Missing` full and `Complete=No`.
