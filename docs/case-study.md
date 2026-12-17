@@ -1,7 +1,8 @@
 # Case study: weekly HR and TABC compliance for two venues
 
 Live demo: https://gharvey135.github.io/hr-compliance-automation/ (rendered from the synthetic roster in this repo).
-Status: shipped. Runs weekly, unattended, for two venues since Aug 2026.
+Status: shipped. Runs weekly, unattended, for two venues since the first production run on 2026-07-30.
+Post-mortem of that first run: [post-mortem-roster.md](post-mortem-roster.md).
 
 ## Context
 
@@ -88,8 +89,9 @@ Status rules (`compute_status`):
 2. **Roster from the scheduling export, not from the document folder.** The first version
    defined "who works here" as "who has a document in the folder." That is backwards: the
    folder tells you who has paperwork, not who is on the schedule. The roster now comes from
-   the newest 7shifts or Union export (or the payroll register where the venue has one), and
-   the folder is matched against it. Someone with no documents at all now shows up as a row
+   the newest 7shifts or Union export of active hourly staff, and the folder is matched
+   against it. Where a venue has a payroll register, it supplies the preferred spelling
+   when merging name variants; it does not add or remove rows. Someone with no documents at all now shows up as a row
    with everything missing, which is the row you most need to see.
 
 3. **A persistent inactive ledger.** A rebuilt sheet forgets everything, so a manual
@@ -118,8 +120,10 @@ Employees with no documents now appear with `Docs Missing` full and `Complete=No
 
 **One venue's ID folder was organized per person.** Venue B keeps `ID/<Person Name>/`
 subfolders; Venue A keeps flat files. The first scan listed only top-level files, so
-`ID on File` read `No` for every Venue B employee. Fix: folder structure moved into the
-config alongside the folder keys; the scan reads depth from there instead of assuming flat.
+`ID on File` read `No` for people whose IDs were in fact on file. Fix: the weekly scan now
+lists inside per-person subfolders. The layout is not yet declared in the venue config, and
+no test covers it; that is the open follow-up in the
+[post-mortem](post-mortem-roster.md).
 
 **Multi-tab xlsx uploads corrupted unattended.** Base64 workbook uploads through the
 connector produced empty sheets about one run in three. Fix: one single-tab CSV per sheet,
@@ -132,7 +136,7 @@ than a raw day count, and lapsed certs also read `<30`, so one rule covers both.
 
 ## Outcomes
 
-- Runs weekly, unattended, for two venues since Aug 2026. Two scheduled tasks, two Apps
+- Runs weekly, unattended, for two venues since 2026-07-30. Two scheduled tasks, two Apps
   Script projects, one code path.
 - About 100 employees and 35 contractors tracked across both venues.
 - Replaced the manual spreadsheet. The sheet cannot drift because it is rebuilt from the
@@ -140,7 +144,7 @@ than a raw day count, and lapsed certs also read `<30`, so one rule covers both.
 - Every cert inside 30 days becomes a Gmail draft a manager only has to read and send.
   Urgent and warning tiers are mutually exclusive, so nobody appears in two drafts.
 - Zero SSNs, license numbers, or dates of birth in any output, by construction and by test.
-- 53 tests, including the exact edge dates: 30 days inclusive, 15 days inclusive, expires
+- 54 tests, including the exact edge dates: 30 days inclusive, 15 days inclusive, expires
   today, and an inactive employee with a lapsed cert that must not alert.
 
 ## What I would do next
@@ -153,28 +157,3 @@ than a raw day count, and lapsed certs also read `<30`, so one rule covers both.
   easier to hand to a new manager.
 - **Expiry SMS.** Email drafts reach the manager. A text to the employee at 30 and 15 days
   reaches the person who actually has to renew.
-
-## How to talk about it
-
-**What did you build?**
-A weekly compliance job for two bars I co-own. It scans the HR folder in Dropbox, matches
-documents to the schedule roster by filename, writes a fresh Google Sheet with one row per
-employee, highlights anyone whose TABC cert is inside 30 days or lapsed, and drafts the
-alert email. It has run every Thursday since August without a person touching it. The
-interesting part is not the scan, it is the constraints: no SSNs ever, two venues with
-different folder layouts on one code path, and a manual inactive flag that survives a full
-rebuild.
-
-**Hardest part?**
-Defining "who works here." My first version said: whoever has a document in the folder.
-That listed nine people at a venue with thirty-one on the schedule, because the people with
-no paperwork were exactly the ones the folder could not see. The fix was to take the roster
-from the scheduling export and treat the folder as evidence about each person, not as the
-list of people. Getting the definition right mattered more than any code I wrote.
-
-**What would you change?**
-Start from the API, not the export. I built against a file drop because it was available on
-day one, and it is now the last manual step. I would also move the Active toggle out of the
-sheet into a tiny page with the ledger behind it, since "edit column M and it sticks
-forever" is the kind of instruction that works until the manager changes. And I would text
-the employee, not just the manager: the person who has to renew should get the reminder.

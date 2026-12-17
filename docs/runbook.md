@@ -78,6 +78,8 @@ python -m src.build_snapshot --config config/venue-a.yaml --roster path/to/roste
 python -m src.alerts --config config/venue-a.yaml --roster path/to/roster.json
 ```
 
+The CSVs land in `out/<run date>/<venue>/` (for example `out/2026-09-03/venue-a/`).
 Upload each CSV to Drive as a Google Sheet (convert on). The roster JSON is a
-point-in-time capture; the live job regenerates it from Dropbox each week, so the
-newest dated folder in Drive is always authoritative.
+point-in-time capture; the live job rebuilds it each week from the scheduling export
+(who gets a row) and Dropbox (what is on file), so the newest dated folder in Drive is
+always authoritative.

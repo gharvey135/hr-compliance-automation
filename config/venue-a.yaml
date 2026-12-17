@@ -2,6 +2,10 @@
 # Folder keys (W4, TABC, ID, ...) are the vocabulary the roster JSON uses in
 # each person's "folders" list. Paths are relative to dropbox.root and are
 # documentation for the scanning step; the Python code only needs the keys.
+#
+# Roster: who gets a row comes from the scheduling export of active hourly
+# staff, not from these folders. Folder contents are evidence for a row; they
+# never create or remove one. See docs/post-mortem-roster.md.
 
 venue: "Venue A"
 short_code: "A"
@@ -21,9 +25,10 @@ dropbox:
     DD: "Payroll/Direct Deposit Forms"
   exclude:
     - "Human Resources/Seasonal Event Staff"   # one-off event workers, not tracked
-  payroll_register: null   # no register, so roster = union of folder membership
+  payroll_register: null   # no register; roster still comes from the scheduling export
 
-# Folders whose membership makes someone an employee (W9 filers are contractors).
+# Folders that count as evidence on an employee's row. Appearing in one does not
+# put someone on the roster. W9 filers are tracked as contractors.
 roster_folders: [W4, TABC, ID, SSN, DD, COMP]
 contractor_folders: [W9]
 

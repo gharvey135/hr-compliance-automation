@@ -1,6 +1,10 @@
 # Venue B: separate ID / TABC / W4 / W9 / Direct Deposit / Paychecks folders,
-# plus a signed-handbook folder and a signed-payment-terms folder. The
-# Paychecks register is the authoritative "who works here" list.
+# plus a signed-handbook folder and a signed-payment-terms folder.
+#
+# Roster: who gets a row comes from the scheduling export of active hourly
+# staff, not from these folders. Folder contents are evidence for a row; they
+# never create or remove one. The Paychecks register supplies the preferred
+# spelling when merging name variants. See docs/post-mortem-roster.md.
 
 venue: "Venue B"
 short_code: "B"
@@ -9,6 +13,8 @@ dropbox:
   root: "VENUE B 2026"
   read_only: true
   folders:
+    # One subfolder per person (ID/<Person Name>/); the scan must list inside
+    # them. Not yet a config key (open follow-up in docs/post-mortem-roster.md).
     ID: "Human Resource/ID"
     TABC: "Human Resource/TABC"
     W4: "Human Resource/W4"
@@ -23,6 +29,8 @@ dropbox:
     - "Employee_Handbook_Template.pdf"
   payroll_register: PAYCHECKS
 
+# Folders that count as evidence on an employee's row. Appearing in one does not
+# put someone on the roster. W9 filers are tracked as contractors.
 roster_folders: [ID, TABC, W4, DD, HANDBOOK, PAYTERMS]
 contractor_folders: [W9]
 

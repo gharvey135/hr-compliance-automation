@@ -6,9 +6,10 @@ Sheets, plus draft email alerts for TABC certifications that are expiring or lap
 
 **Live demo:** [gharvey135.github.io/hr-compliance-automation](https://gharvey135.github.io/hr-compliance-automation/) (both venues' sheets, alerts, and stats, rendered from the synthetic roster) &middot; **Case study:** [docs/case-study.md](docs/case-study.md)
 **Run it:** `pip install -r requirements.txt && python -m src.build_snapshot --config config/venue-a.yaml --roster data/sample_roster.json --out out/`
-**Test it:** `python -m pytest` (53 tests)  
+**Test it:** `python -m pytest` (54 tests)  
 **Post-mortem:** [the roster missed most of one venue's staff](docs/post-mortem-roster.md): what broke in the first production run, how I found it, and what changed.
-**Status:** production system running weekly for two venues since Aug 2026; this repo
+**Status:** production system running weekly for two venues since the first production
+run on 2026-07-30; this repo
 is the generalized, de-identified version. Venue configs and the sample roster are
 synthetic; the code, sheet layout, prompt, and Apps Script are the real ones.
 
@@ -27,7 +28,8 @@ into an email draft a manager only has to send.
 
 ```mermaid
 flowchart LR
-    A[Dropbox HR folders<br/>read-only] -->|list folders, filenames| B[Extraction and normalization<br/>name-variant merge, TABC date OCR]
+    S[Scheduling export<br/>active hourly staff] -->|one row per person| B[Extraction and normalization<br/>name-variant merge, TABC date OCR]
+    A[Dropbox HR folders<br/>read-only] -->|list folders, filenames| B
     B --> C[Roster JSON<br/>names + folder membership + flags]
     C --> D[src/build_snapshot.py<br/>status, days-to-expiry, Complete]
     D --> E[Employees.csv / Contractors.csv]
@@ -39,16 +41,24 @@ flowchart LR
     Y --> H
 ```
 
-Steps A and B run inside a Claude scheduled task (`prompts/weekly-audit-prompt.md`)
+Steps S, A, and B run inside a Claude scheduled task (`prompts/weekly-audit-prompt.md`)
 with Dropbox, Google Drive, and Gmail connectors. Steps D, E, and H are this repo's
 Python. Step G is the Apps Script, on its own weekly trigger.
+
+Who gets a row is decided before the Python runs. The scheduled task builds the roster
+from the venue's scheduling export of active hourly staff; the Dropbox folders only add
+evidence (which documents are on file) to each person's row and can never create or
+remove one. `src/build_snapshot.py` writes exactly one row per employee in the roster
+JSON it is given and does not decide who is on it. The first production run built the
+roster from folder membership instead and missed most of one venue's staff; see the
+[post-mortem](docs/post-mortem-roster.md).
 
 ## Weekly run sequence
 
 | # | Step | Detail |
 | --- | --- | --- |
 | 1 | Baseline | Read last week's `Employees` sheet; keep the human-owned `Active` and `Notes` columns and the inactive list |
-| 2 | Scan Dropbox | List the venue's monitored folders; skip excluded folders and template files; union of names = roster; W-9 filers = contractors |
+| 2 | Roster and scan | Roster = newest scheduling export of active hourly staff, minus the inactive list; list the venue's monitored folders (including per-person subfolders), skip excluded folders and template files, and match files to roster rows; W-9 filers = contractors |
 | 3 | Diff | New employees get a row; new TABC certs are read once (OCR) for the printed expiration; existing dates carry forward |
 | 4 | Recompute | Docs Present, Docs Missing, flag columns, Days Until Expiry, Complete |
 | 5 | Carry | Copy `Active` and `Notes` forward by name |
@@ -70,7 +80,8 @@ folder keys, flag columns, and thresholds from it. Real structural differences:
 | Handbook column | dropped | `Handbook Signed` |
 | ID / SSN flags | both from the combined folder, filename only | `ID on File` from ID folder; `SSN on W-4` from W-4 presence |
 | Direct deposit | under `Payroll/Direct Deposit Forms` | under `Human Resource/Direct Deposit` |
-| Payroll register | none; roster = folder membership | `Paychecks` register is authoritative |
+| Roster source | scheduling export | scheduling export |
+| Payroll register | none | `Paychecks` register; preferred spelling for canonical names |
 | Excluded | one-off event-staff folder | blank handbook template file |
 | Employee columns | 14 | 15 |
 | Alert recipients | not yet configured; prompt guard skips drafts | configured |
@@ -107,7 +118,7 @@ Inactive employees (`Active=No`) never alert.
 
 ## Design decisions
 
-- **Rebuild from the folder every week, never edit in place.** The Drive connector
+- **Rebuild from source every week, never edit in place.** The Drive connector
   cannot edit an existing sheet, and a rebuilt sheet cannot drift from the source.
   Human-owned columns (`Active`, `Notes`) are carried forward by name match.
 - **Single-tab CSV sheets with side tables** instead of a multi-tab workbook. CSV
@@ -132,6 +143,7 @@ pip install -r requirements.txt
 python -m pytest
 
 # Build both venues' sheets from the same synthetic roster
+# (writes out/2026-09-03/venue-a/ and out/2026-09-03/venue-b/)
 python -m src.build_snapshot --config config/venue-a.yaml --roster data/sample_roster.json --out out/
 python -m src.build_snapshot --config config/venue-b.yaml --roster data/sample_roster.json --out out/
 
@@ -163,8 +175,9 @@ apps-script/AutoFormat.gs      formatter; reads HOME_FOLDER_ID from Script Prope
 prompts/weekly-audit-prompt.md the scheduled-task instruction text, de-identified
 docs/sheet-spec.md             column-by-column sheet design
 docs/runbook.md                verify, change, re-install, recover
-docs/case-study.md             context, constraints, decisions, what broke, outcomes, interview answers
-tests/                         53 pytest cases
+docs/case-study.md             context, constraints, decisions, what broke, outcomes
+docs/post-mortem-roster.md     first production run: the roster bug, how it was found, the fix
+tests/                         54 pytest cases
 ```
 
 ## Roster JSON schema
