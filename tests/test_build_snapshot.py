@@ -183,8 +183,8 @@ def test_cli_writes_dated_folder(tmp_path, capsys):
     rc = main(["--config", "config/venue-b.yaml", "--roster", "data/sample_roster.json",
                "--out", str(tmp_path), "--today", "2026-09-03"])
     assert rc == 0
-    emp = tmp_path / "2026-09-03" / "Employees.csv"
-    con = tmp_path / "2026-09-03" / "Contractors.csv"
+    emp = tmp_path / "2026-09-03" / "venue-b" / "Employees.csv"
+    con = tmp_path / "2026-09-03" / "venue-b" / "Contractors.csv"
     assert emp.exists() and con.exists()
     with open(emp, newline="") as fp:
         parsed = list(csv.reader(fp))
@@ -192,6 +192,18 @@ def test_cli_writes_dated_folder(tmp_path, capsys):
     assert len(parsed) == 1 + 11 + 1 + 1   # header + active + separator + inactive
     out = capsys.readouterr().out
     assert "expiring=3" in out and "lapsed=2" in out
+
+
+def test_cli_two_venues_same_date_do_not_overwrite(tmp_path):
+    for venue in ("venue-a", "venue-b"):
+        assert main(["--config", f"config/{venue}.yaml", "--roster", "data/sample_roster.json",
+                     "--out", str(tmp_path), "--today", "2026-09-03"]) == 0
+    headers = {}
+    for venue in ("venue-a", "venue-b"):
+        with open(tmp_path / "2026-09-03" / venue / "Employees.csv", newline="") as fp:
+            headers[venue] = next(csv.reader(fp))
+    assert "Handbook Signed" not in headers["venue-a"]
+    assert "Handbook Signed" in headers["venue-b"]
 
 
 def test_no_sensitive_fields_in_output(roster, config_a, today):

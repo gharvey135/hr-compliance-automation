@@ -12,6 +12,10 @@ free-text review note.
 CLI:
     python -m src.build_snapshot --config config/venue-a.yaml \
         --roster data/sample_roster.json --out out/ [--today 2026-09-03]
+
+Writes out/<run date>/<config file stem>/Employees.csv and Contractors.csv, e.g.
+out/2026-09-03/venue-a/, so two venues built for the same date do not overwrite
+each other.
 """
 from __future__ import annotations
 
@@ -331,7 +335,7 @@ def main(argv: list[str] | None = None) -> int:
     roster = load_roster(args.roster)
     today = resolve_today(args.today, roster)
 
-    out_dir = Path(args.out) / today.isoformat()
+    out_dir = Path(args.out) / today.isoformat() / Path(args.config).stem
     emp = employees_csv(roster, config, today, args.roster_changes)
     con = contractors_csv(roster, config, today)
     write_csv(emp, out_dir / "Employees.csv")
